@@ -24,23 +24,40 @@
 
 <main>
   <section id="study">
-    <p id="count" class="muted"></p>
-    <div id="card" hidden>
-      <div id="front"></div>
-      <div id="back" hidden></div>
-      <button id="play" class="ghost">🔊 Ouvir</button>
+    <div id="home">
+      <ul id="decks"></ul>
+      <button id="study-all">Estudar todos os baralhos</button>
     </div>
-    <button id="flip" hidden>Mostrar resposta</button>
-    <div id="grades" hidden>
-      <button data-g="0" class="g0">Errei</button>
-      <button data-g="1" class="g1">Difícil</button>
-      <button data-g="2" class="g2">Bom</button>
-      <button data-g="3" class="g3">Fácil</button>
+    <div id="session" hidden>
+      <div class="row between">
+        <button id="back" class="ghost small">‹ Baralhos</button>
+        <span id="count" class="muted"></span>
+      </div>
+      <div id="card" hidden>
+        <div id="front"></div>
+        <div id="back-text" hidden></div>
+        <button id="play" class="ghost">🔊 Ouvir</button>
+      </div>
+      <button id="flip" hidden>Mostrar resposta</button>
+      <div id="grades" hidden>
+        <button data-g="0" class="g0">Errei</button>
+        <button data-g="1" class="g1">Difícil</button>
+        <button data-g="2" class="g2">Bom</button>
+        <button data-g="3" class="g3">Fácil</button>
+      </div>
+      <p id="empty" class="muted" hidden>Nada para revisar neste baralho agora.</p>
     </div>
-    <p id="empty" class="muted" hidden>Nada para revisar agora. Adicione cartas ou volte mais tarde.</p>
   </section>
 
   <section id="add" hidden>
+    <label>Baralho
+      <select id="f-deck"></select>
+    </label>
+    <button id="new-deck-btn" class="ghost">+ Novo baralho</button>
+    <div id="new-deck" class="row" hidden>
+      <input id="new-deck-name" placeholder="Nome do baralho">
+      <button id="new-deck-save" class="small">Criar</button>
+    </div>
     <label>Inglês (frente)<input id="f-en" autocapitalize="none"></label>
     <label>Português (verso)<input id="f-pt"></label>
     <label>Áudio (opcional)
@@ -53,8 +70,8 @@
     <button id="save">Salvar carta</button>
 
     <hr>
-    <label>Importar em massa (uma por linha: inglês;português)
-      <textarea id="bulk" rows="5" placeholder="apple;maçã&#10;I'd like some water;Eu queria água"></textarea>
+    <label>Importar em massa (uma por linha: inglês;português;baralho). O baralho é opcional: sem ele, usa o escolhido acima
+      <textarea id="bulk" rows="5" placeholder="apple;maçã;Comida&#10;I'd like some water;Eu queria água"></textarea>
     </label>
     <button id="bulk-save" class="ghost">Importar linhas</button>
     <button id="csv-btn" class="ghost">Importar arquivo CSV/TXT</button>
@@ -69,6 +86,10 @@
   </section>
 
   <section id="manage" hidden>
+    <h2>Baralhos</h2>
+    <ul id="deck-admin"></ul>
+    <h2>Cartas</h2>
+    <select id="filter-deck"></select>
     <input id="search" placeholder="Buscar...">
     <ul id="list"></ul>
   </section>

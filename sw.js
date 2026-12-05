@@ -1,5 +1,5 @@
 // Mude a versão sempre que atualizar os arquivos, para o cache renovar
-const CACHE = 'cartas-v1';
+const CACHE = 'cartas-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png',
   'https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js'];
 
