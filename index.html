@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartas">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Cartas de Inglês</title>
+</head>
+<body>
+<header>
+  <h1>Cartas</h1>
+  <nav>
+    <button data-tab="study" class="on">Estudar</button>
+    <button data-tab="add">Adicionar</button>
+    <button data-tab="manage">Cartas</button>
+  </nav>
+</header>
+
+<main>
+  <section id="study">
+    <p id="count" class="muted"></p>
+    <div id="card" hidden>
+      <div id="front"></div>
+      <div id="back" hidden></div>
+      <button id="play" class="ghost">🔊 Ouvir</button>
+    </div>
+    <button id="flip" hidden>Mostrar resposta</button>
+    <div id="grades" hidden>
+      <button data-g="0" class="g0">Errei</button>
+      <button data-g="1" class="g1">Difícil</button>
+      <button data-g="2" class="g2">Bom</button>
+      <button data-g="3" class="g3">Fácil</button>
+    </div>
+    <p id="empty" class="muted" hidden>Nada para revisar agora. Adicione cartas ou volte mais tarde.</p>
+  </section>
+
+  <section id="add" hidden>
+    <label>Inglês (frente)<input id="f-en" autocapitalize="none"></label>
+    <label>Português (verso)<input id="f-pt"></label>
+    <label>Áudio (opcional)
+      <input id="f-audio" type="file" accept="audio/*">
+    </label>
+    <div class="row">
+      <button id="rec" class="ghost">🎙 Gravar</button>
+      <span id="rec-info" class="muted"></span>
+    </div>
+    <button id="save">Salvar carta</button>
+
+    <hr>
+    <label>Importar em massa (uma por linha: inglês;português)
+      <textarea id="bulk" rows="5" placeholder="apple;maçã&#10;I'd like some water;Eu queria água"></textarea>
+    </label>
+    <button id="bulk-save" class="ghost">Importar linhas</button>
+    <button id="csv-btn" class="ghost">Importar arquivo CSV/TXT</button>
+    <input id="csv-file" type="file" accept=".csv,.txt" hidden>
+
+    <hr>
+    <div class="row">
+      <button id="export" class="ghost">Exportar backup</button>
+      <button id="import-btn" class="ghost">Importar backup</button>
+      <input id="import-file" type="file" accept=".json" hidden>
+    </div>
+  </section>
+
+  <section id="manage" hidden>
+    <input id="search" placeholder="Buscar...">
+    <ul id="list"></ul>
+  </section>
+</main>
+<p id="toast" role="status"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
