@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizar app</title>
+<style>
+body{font:18px/1.5 Georgia,serif;max-width:480px;margin:40px auto;padding:0 20px;background:#f3f1ec;color:#1d2321}
+pre{background:#fff;padding:12px;border-radius:10px;white-space:pre-wrap}
+a{display:block;text-align:center;background:#1f3a34;color:#fff;padding:14px;border-radius:12px;text-decoration:none;margin-top:16px}
+@media(prefers-color-scheme:dark){body{background:#141a18;color:#eceae3}pre{background:#1d2523}}
+</style>
+</head>
+<body>
+<h1>Atualizar app</h1>
+<p>Esta página limpa a cópia antiga guardada no navegador. <strong>Suas cartas não são apagadas.</strong></p>
+<pre id="out">Limpando...</pre>
+<a id="go" href="index.html" hidden>Abrir o app atualizado</a>
+<script>
+(async () => {
+  const log = [];
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    for (const r of regs) await r.unregister();
+    log.push('Service workers removidos: ' + regs.length);
+  } catch (e) { log.push('Service worker: nada a remover'); }
+  try {
+    const ks = await caches.keys();
+    for (const k of ks) await caches.delete(k);
+    log.push('Caches apagados: ' + ks.length);
+  } catch (e) { log.push('Cache: nada a apagar'); }
+  log.push('Pronto. Toque no botão abaixo.');
+  document.getElementById('out').textContent = log.join('\n');
+  const go = document.getElementById('go');
+  go.href = 'index.html?v=' + Date.now();
+  go.hidden = false;
+})();
+</script>
+</body>
+</html>
