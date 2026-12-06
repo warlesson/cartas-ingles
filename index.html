@@ -27,6 +27,7 @@
     <div id="home">
       <ul id="decks"></ul>
       <button id="study-all">Estudar todos os baralhos</button>
+      <button id="train-all" class="ghost">Treinar todos (não altera a revisão)</button>
     </div>
     <div id="session" hidden>
       <div class="row between">
@@ -37,6 +38,7 @@
         <div id="front"></div>
         <div id="back-text" hidden></div>
         <button id="play" class="ghost">🔊 Ouvir</button>
+        <button id="edit-current" class="ghost">✎ Editar</button>
       </div>
       <button id="flip" hidden>Mostrar resposta</button>
       <div id="grades" hidden>
@@ -44,6 +46,10 @@
         <button data-g="1" class="g1">Difícil</button>
         <button data-g="2" class="g2">Bom</button>
         <button data-g="3" class="g3">Fácil</button>
+      </div>
+      <div id="train-grades" hidden>
+        <button data-t="0" class="g0">Errei</button>
+        <button data-t="1" class="g2">Acertei</button>
       </div>
       <p id="empty" class="muted" hidden>Nada para revisar neste baralho agora.</p>
     </div>
@@ -94,6 +100,19 @@
     <ul id="list"></ul>
   </section>
 </main>
+<div id="edit" hidden>
+  <div class="sheet">
+    <h2>Editar carta</h2>
+    <label>Baralho<select id="e-deck"></select></label>
+    <label>Inglês<input id="e-en" autocapitalize="none"></label>
+    <label>Português<input id="e-pt"></label>
+    <p id="e-audio-info" class="muted"></p>
+    <label>Trocar áudio (opcional)<input id="e-audio" type="file" accept="audio/*"></label>
+    <label id="e-rm-label"><input id="e-rm" type="checkbox"> Remover áudio atual</label>
+    <button id="e-save">Salvar alterações</button>
+    <button id="e-cancel" class="ghost">Cancelar</button>
+  </div>
+</div>
 <p id="toast" role="status"></p>
 
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js"></script>

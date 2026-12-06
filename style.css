@@ -50,3 +50,14 @@ li.deck button{background:var(--pri);color:var(--bg);border:0}
 li.deck button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 li .actions button{background:none;border:1px solid var(--line)}
 #back.small{margin:0 0 10px}
+/* edição */
+[hidden]{display:none!important}
+#edit{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin-top:4px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+#edit-current{width:auto;align-self:center;padding:8px 16px;font-size:.9rem}
+/* treino */
+.btns{display:flex;gap:6px;align-self:center}
+#train-grades{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home>button.ghost{margin-top:10px}

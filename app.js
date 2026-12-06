@@ -11,7 +11,7 @@ db.version(2).stores({ cards: '++id, due, deckId', decks: '++id, name' }).upgrad
 
 const $ = s => document.querySelector(s);
 const DAY = 86400000;
-let queue = [], current = null, recBlob = null, studyDeck = null, addDeck = null;
+let trainMode = false, queue = [], current = null, recBlob = null, studyDeck = null, addDeck = null;
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -68,28 +68,45 @@ async function renderHome() {
     const due = all.filter(c => c.due <= now).length;
     const li = el('li', undefined, 'deck');
     const info = el('div'); info.append(el('strong', d.name), el('small', `${due} para revisar, ${all.length} no total`));
+    const btns = el('div', undefined, 'btns');
+    if (all.length) {
+      const t = el('button', 'Treinar', 'ghost'); t.onclick = () => startStudy(d.id, true);
+      btns.append(t);
+    }
     const b = el('button', 'Estudar', due ? '' : 'ghost'); b.onclick = () => startStudy(d.id);
-    li.append(info, b); ul.append(li);
+    btns.append(b);
+    li.append(info, btns); ul.append(li);
   }
 }
 $('#study-all').onclick = () => startStudy(null);
+$('#train-all').onclick = () => startStudy(null, true);
 
 // ---------- Estudar: sessão ----------
-async function startStudy(deckId) {
-  studyDeck = deckId;
+async function startStudy(deckId, train = false) {
+  studyDeck = deckId; trainMode = train;
   $('#home').hidden = true; $('#session').hidden = false;
-  let cards = await db.cards.where('due').belowOrEqual(Date.now()).toArray();
-  if (deckId !== null) cards = cards.filter(c => c.deckId === deckId);
-  queue = cards.sort((a, b) => a.due - b.due);
+  let cards;
+  if (train) {
+    // treino: todas as cartas, em ordem aleatória, sem mexer no agendamento
+    cards = await db.cards.toArray();
+    if (deckId !== null) cards = cards.filter(c => c.deckId === deckId);
+    for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    queue = cards;
+  } else {
+    cards = await db.cards.where('due').belowOrEqual(Date.now()).toArray();
+    if (deckId !== null) cards = cards.filter(c => c.deckId === deckId);
+    queue = cards.sort((a, b) => a.due - b.due);
+  }
   next();
 }
 function next() {
   current = queue.shift() || null;
-  $('#count').textContent = current ? `${queue.length + 1} para revisar` : '';
+  $('#count').textContent = current ? `${trainMode ? 'Treino: ' : ''}${queue.length + 1} ${trainMode ? 'restantes' : 'para revisar'}` : '';
   $('#card').hidden = !current;
   $('#flip').hidden = !current;
-  $('#grades').hidden = true;
+  $('#grades').hidden = true; $('#train-grades').hidden = true;
   $('#empty').hidden = !!current;
+  $('#empty').textContent = trainMode ? 'Treino concluído. Você acertou todas as cartas.' : 'Nada para revisar neste baralho agora.';
   if (!current) return;
   $('#front').textContent = current.en;
   $('#back-text').textContent = current.pt;
@@ -107,7 +124,7 @@ function play(card) {
   }
 }
 $('#flip').onclick = () => {
-  $('#back-text').hidden = false; $('#flip').hidden = true; $('#grades').hidden = false;
+  $('#back-text').hidden = false; $('#flip').hidden = true; $(trainMode ? '#train-grades' : '#grades').hidden = false;
   play(current); // o toque do usuário libera o áudio no iOS
 };
 $('#play').onclick = () => current && play(current);
@@ -117,6 +134,12 @@ $('#grades').onclick = async e => {
   await db.cards.put(c);
   if (+g === 0) queue.push(c); // errou: reaparece na sessão
   next();
+};
+
+$('#train-grades').onclick = e => {
+  const t = e.target.dataset.t; if (t === undefined || !current) return;
+  if (+t === 0) queue.push(current); // errou: volta para o fim do treino
+  next(); // treino não grava nada no agendamento
 };
 
 // ---------- Adicionar ----------
@@ -209,6 +232,32 @@ $('#import-file').onchange = async e => {
   e.target.value = '';
 };
 
+// ---------- Editar carta ----------
+let editing = null, onEdited = null;
+async function openEdit(card, cb) {
+  editing = card; onEdited = cb;
+  fillSelect($('#e-deck'), await getDecks(), card.deckId);
+  $('#e-en').value = card.en; $('#e-pt').value = card.pt;
+  $('#e-audio').value = ''; $('#e-rm').checked = false;
+  $('#e-audio-info').textContent = card.audio ? 'Esta carta tem áudio gravado.' : 'Sem áudio gravado: usa a voz do iPhone.';
+  $('#e-rm-label').hidden = !card.audio;
+  $('#edit').hidden = false;
+}
+$('#e-cancel').onclick = () => { $('#edit').hidden = true; editing = null; };
+$('#e-save').onclick = async () => {
+  const en = $('#e-en').value.trim(), pt = $('#e-pt').value.trim();
+  if (!en || !pt) return toast('Preencha inglês e português');
+  const c = editing, file = $('#e-audio').files[0];
+  c.en = en; c.pt = pt; c.deckId = +$('#e-deck').value;
+  if (file) c.audio = file; else if ($('#e-rm').checked) c.audio = null;
+  await db.cards.put(c);
+  $('#edit').hidden = true; editing = null; toast('Carta atualizada');
+  if (onEdited) onEdited();
+};
+$('#edit-current').onclick = () => current && openEdit(current, () => {
+  $('#front').textContent = current.en; $('#back-text').textContent = current.pt;
+});
+
 // ---------- Aba Cartas: baralhos e lista ----------
 async function renderManage() {
   const decks = await getDecks();
@@ -246,9 +295,11 @@ async function renderList(decks) {
     const box = el('div', undefined, 'actions');
     const mv = el('select', undefined, 'mini'); fillSelect(mv, decks, c.deckId);
     mv.onchange = async () => { await db.cards.update(c.id, { deckId: +mv.value }); toast('Carta movida'); };
+    const ed = el('button', 'Editar');
+    ed.onclick = () => openEdit(c, () => renderManage());
     const b = el('button', 'Apagar', 'danger');
     b.onclick = async () => { if (confirm('Apagar esta carta?')) { await db.cards.delete(c.id); renderManage(); } };
-    box.append(mv, b); li.append(d, box); $('#list').append(li);
+    box.append(mv, ed, b); li.append(d, box); $('#list').append(li);
   }
   if (!all.length) $('#list').append(el('li', 'Nenhuma carta.', 'muted'));
 }
